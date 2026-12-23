@@ -1,0 +1,21 @@
+# Requires the AWS Load Balancer Controller and public, ALB-discoverable subnets.
+ingress:
+  enabled: true
+  className: alb
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80},{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+    # Set alb.ingress.kubernetes.io/certificate-arn to your regional ACM certificate.
+    # Alternatively, the controller can discover an ISSUED ACM certificate for the hosts.
+  hosts:
+    - host: darkphotonit.io
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: www.darkphotonit.io
+      paths:
+        - path: /
+          pathType: Prefix
