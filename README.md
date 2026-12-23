@@ -57,6 +57,7 @@ npx playwright install chromium
 npm test           # Desktop and mobile Chromium tests against the production build
 helm lint ./chart --strict
 helm lint ./chart -f chart/values-eks.yaml --strict
+sh tests/chart-image.test.sh
 ```
 
 Run `npm run build` before `npm test`. To run the same tests against a running
@@ -135,6 +136,21 @@ See [chart/values.yaml](chart/values.yaml) for image, replica, resource, schedul
 service, and ingress settings. A generic ingress supports `className`, annotations,
 host/path rules, and `tls` secret references.
 
+For an immutable deployment, set `image.repository` and `image.digest` in
+your values file:
+
+```yaml
+image:
+  repository: registry.example.com/darkphoton
+  digest: sha256:REPLACE_WITH_64_LOWERCASE_HEX_CHARACTERS
+```
+
+Replace the placeholder with the published image digest. When set, the digest
+must be a `sha256` digest and takes precedence over `image.tag`; the rendered
+reference is `repository@sha256:...`. With an empty digest, the existing
+`repository:tag` behavior remains available. Pin the multi-architecture
+manifest-list digest when deploying the same release across architectures.
+
 ## Amazon EKS with ECR and ALB
 
 Prerequisites:
@@ -193,7 +209,9 @@ equivalent DNS records). HTTPS listeners require the ACM certificate; Helm
 rendering alone does not provision certificates, DNS, a controller, or a cluster.
 The chart accepts both hosts but does not redirect `www` to the apex.
 
-Publish a new immutable image tag for each release, then repeat `helm upgrade`
-with that tag. Ingress changes and AWS provisioning can take longer than the
-Deployment rollout; verify the ALB address, target health, and public HTTPS
-separately. No live AWS or Kubernetes deployment is performed by local tests.
+Publish a new image for each release and select its digest in the deployment
+configuration. If deploying by tag instead, use a unique immutable tag; an
+immutable tag can still be reused if its image is deleted. Ingress changes and
+AWS provisioning can take longer than the Deployment rollout; verify the ALB
+address, target health, and public HTTPS separately. No live AWS or Kubernetes
+deployment is performed by local tests.

@@ -35,6 +35,9 @@ DNS, registry and certificate are external prerequisites, not chart resources.
 TLS terminates at the ingress/load balancer; the pod serves HTTP on port 8080.
 The deployment uses a read-only root filesystem, a bounded writable `/tmp`,
 non-root UID/GID 101, dropped capabilities and no service-account token.
+The image can be selected by tag or pinned to a SHA-256 digest; a configured
+digest takes precedence over the tag. Registry access and image publication
+remain external to the chart.
 
 See the [README](../README.md) for local checks, container use and deployment
 examples. Deployment examples change remote resources; review and authorize

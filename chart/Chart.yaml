@@ -2,6 +2,6 @@ apiVersion: v2
 name: darkphoton
 description: Static Darkphoton IT website for Kubernetes and Amazon EKS
 type: application
-version: 0.1.0
+version: 0.1.1
 appVersion: "0.1.0"
 kubeVersion: ">=1.25.0-0"
